@@ -6,7 +6,6 @@ in vec4 vaColor;
 
 uniform mat4 modelViewMatrix;
 uniform mat4 projectionMatrix;
-uniform float frameTimeCounter;
 
 out vec2 texCoord;
 out vec4 vertexColor;

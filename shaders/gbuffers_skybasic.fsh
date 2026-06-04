@@ -10,7 +10,6 @@ uniform vec2 screenSize;
 
 // Input from vertex shader
 in vec4 starData;
-in vec4 vSkyColor;     // renamed from skyColor to avoid conflict with uniform
 
 // Output
 out vec4 fragColor;

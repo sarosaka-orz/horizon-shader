@@ -1,23 +1,11 @@
 #version 150
 
-// Uniforms
 uniform sampler2D gtexture;
 
-// Input from vertex shader
 in vec2 texCoord;
 
-// Output
-out vec4 fragColor;
-
 void main() {
-    // Sample the texture for alpha testing (transparent blocks shouldn't cast shadows)
     vec4 texColor = texture(gtexture, texCoord);
-
-    // Alpha test - discard transparent pixels
-    if (texColor.a < 0.1) {
-        discard;
-    }
-
-    // Shadow depth is automatically written by OpenGL
-    fragColor = vec4(vec3(gl_FragCoord.z), 1.0);
+    if (texColor.a < 0.1) discard;
+    // Depth is written automatically — no color output needed
 }

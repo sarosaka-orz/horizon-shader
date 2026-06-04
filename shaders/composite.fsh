@@ -24,8 +24,8 @@ vec3 volumetricLight(vec2 uv, float depth) {
     vec4 sunClipPos = gbufferProjection * vec4(sunPosition, 1.0);
     vec2 sunScreenPos = sunClipPos.xy / sunClipPos.w * 0.5 + 0.5;
 
-    // Skip if sun is behind camera or far off screen
-    if (sunScreenPos.x < -0.5 || sunScreenPos.x > 1.5 || sunScreenPos.y < -0.5 || sunScreenPos.y > 1.5) {
+    // Skip if sun is behind camera (negative w = behind) or far off screen
+    if (sunClipPos.w <= 0.0 || sunScreenPos.x < -0.5 || sunScreenPos.x > 1.5 || sunScreenPos.y < -0.5 || sunScreenPos.y > 1.5) {
         return vec3(0.0);
     }
 

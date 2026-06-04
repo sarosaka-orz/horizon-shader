@@ -1,6 +1,6 @@
 #version 150
 
-uniform sampler2D colortex0;       // scene color
+uniform sampler2D colortex0;
 uniform vec2 screenSize;
 
 in vec2 texCoord;
@@ -8,16 +8,15 @@ out vec4 fragColor;
 
 // Bloom parameters
 const float BLOOM_THRESHOLD = 0.8;
-const float BLOOM_STRENGTH = 0.04;
-const int BLUR_SIZE = 4;
+const float BLOOM_STRENGTH = 0.15;
+const int BLUR_SIZE = 3;
 
-// Extract bright pixels
 vec3 extractBright(vec3 color) {
     float brightness = dot(color, vec3(0.2126, 0.7152, 0.0722));
     return color * max(brightness - BLOOM_THRESHOLD, 0.0);
 }
 
-// Gaussian blur for bloom
+// Separable blur approximation (horizontal + vertical in one pass, reduced samples)
 vec3 blur(vec2 uv) {
     vec3 sum = vec3(0.0);
     float totalWeight = 0.0;
@@ -34,20 +33,12 @@ vec3 blur(vec2 uv) {
     return sum / totalWeight;
 }
 
-// Reinhard tone mapping
-vec3 toneMapReinhard(vec3 color) {
-    return color / (color + vec3(1.0));
-}
-
 void main() {
     vec3 color = texture(colortex0, texCoord).rgb;
 
-    // Add bloom
+    // Add bloom (no tone mapping here — moved to final.fsh)
     vec3 bloomColor = blur(texCoord);
     color += bloomColor * BLOOM_STRENGTH;
-
-    // Apply tone mapping (convert HDR to LDR)
-    color = toneMapReinhard(color);
 
     fragColor = vec4(color, 1.0);
 }
