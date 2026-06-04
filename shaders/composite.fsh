@@ -6,9 +6,6 @@ uniform sampler2D depthtex0;       // scene depth
 uniform mat4 gbufferProjection;
 uniform mat4 gbufferProjectionInverse;
 uniform vec3 sunPosition;
-uniform vec3 cameraPosition;
-uniform float frameTimeCounter;
-uniform vec3 fogColor;
 
 // Input
 in vec2 texCoord;
@@ -21,26 +18,21 @@ const int SAMPLES = 64;
 const float DENSITY = 0.8;
 const float EXPOSURE = 0.3;
 
-// Reconstruct world position from depth
-vec3 reconstructWorldPos(vec2 uv, float depth) {
-    vec4 clipPos = vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
-    vec4 viewPos = gbufferProjectionInverse * clipPos;
-    viewPos /= viewPos.w;
-    return viewPos.xyz;
-}
-
 // Volumetric light calculation
 vec3 volumetricLight(vec2 uv, float depth) {
     // Project sun position to screen space
     vec4 sunClipPos = gbufferProjection * vec4(sunPosition, 1.0);
     vec2 sunScreenPos = sunClipPos.xy / sunClipPos.w * 0.5 + 0.5;
 
+    // Skip if sun is behind camera or far off screen
+    if (sunScreenPos.x < -0.5 || sunScreenPos.x > 1.5 || sunScreenPos.y < -0.5 || sunScreenPos.y > 1.5) {
+        return vec3(0.0);
+    }
+
     // Ray from pixel to sun
     vec2 deltaUV = (sunScreenPos - uv) / float(SAMPLES);
-    float stepSize = length(deltaUV);
 
     vec3 accum = vec3(0.0);
-    float currentDepth = 0.0;
 
     for (int i = 0; i < SAMPLES; i++) {
         vec2 sampleUV = uv + deltaUV * float(i);
@@ -52,7 +44,7 @@ vec3 volumetricLight(vec2 uv, float depth) {
 
         float sampleDepth = texture(depthtex0, sampleUV).r;
 
-        // Only accumulate if sample is in front of scene
+        // Only accumulate if sample is in front of scene (sky)
         if (sampleDepth > 0.9999) {
             accum += vec3(1.0);
         }
@@ -76,11 +68,17 @@ float ssao(vec2 uv, float depth) {
     for (int i = 0; i < 8; i++) {
         float angle = float(i) * 0.78539816339; // pi/4
         vec2 offset = vec2(cos(angle), sin(angle)) * radius;
-        float neighborDepth = texture(depthtex0, uv + offset).r;
+        vec2 sampleUV = uv + offset;
 
-        // If neighbor is closer, it's occluding
-        if (neighborDepth < depth) {
-            ao += 1.0;
+        // Bounds check to avoid sampling outside screen
+        if (sampleUV.x < 0.0 || sampleUV.x > 1.0 || sampleUV.y < 0.0 || sampleUV.y > 1.0) continue;
+
+        float neighborDepth = texture(depthtex0, sampleUV).r;
+
+        // Only occlude if neighbor is close in depth (prevents halos at depth discontinuities)
+        float depthDiff = depth - neighborDepth;
+        if (depthDiff > 0.0 && depthDiff < 0.005) {
+            ao += smoothstep(0.0, 0.005, depthDiff);
         }
     }
 
@@ -92,15 +90,15 @@ void main() {
     vec3 color = texture(colortex0, texCoord).rgb;
     float depth = texture(depthtex0, texCoord).r;
 
+    // Apply SSAO first (occlusion should not affect atmospheric light)
+    float ao = ssao(texCoord, depth);
+    color *= ao;
+
     // Apply volumetric light (only to non-sky pixels)
     if (depth < 0.9999) {
         vec3 vl = volumetricLight(texCoord, depth);
         color += vl;
     }
-
-    // Apply SSAO
-    float ao = ssao(texCoord, depth);
-    color *= ao;
 
     fragColor = vec4(color, 1.0);
 }

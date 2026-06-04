@@ -34,9 +34,9 @@ void main() {
     float fogFactor = 1.0 - exp(-dist * 0.005);
     fogFactor = clamp(fogFactor, 0.0, 1.0);
 
-    // Height fog (thicker near ground)
-    float heightFog = exp(-viewPos.y * 0.02);
-    heightFog = clamp(heightFog, 0.0, 1.0) * 0.3;
+    // Height fog using world-space Y (camera height aware)
+    float worldY = viewPos.y + cameraPosition.y;
+    float heightFog = clamp(exp(-worldY * 0.05), 0.0, 1.0) * 0.3;
 
     // Combine fog
     float totalFog = max(fogFactor, heightFog);

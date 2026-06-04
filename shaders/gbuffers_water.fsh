@@ -33,12 +33,13 @@ void main() {
     // Base water color
     vec3 waterColor = vec3(0.1, 0.3, 0.5);
 
-    // Depth-based color (deeper water is darker)
-    float depth = texture(depthtex0, gl_FragCoord.xy / screenSize).r;
-    float viewDepth = -1.0 / (gbufferProjection[3][2] * (2.0 * depth - 1.0) + gbufferProjection[2][2]);
-
-    // Darken based on depth
-    float depthFactor = clamp(viewDepth * 0.1, 0.0, 1.0);
+    // Water thickness: compare water surface depth with terrain behind it
+    float terrainDepth = texture(depthtex0, gl_FragCoord.xy / screenSize).r;
+    float waterSurfDepth = gl_FragCoord.z;
+    float linearTerrain = -1.0 / (gbufferProjection[3][2] * (2.0 * terrainDepth - 1.0) + gbufferProjection[2][2]);
+    float linearWater = -1.0 / (gbufferProjection[3][2] * (2.0 * waterSurfDepth - 1.0) + gbufferProjection[2][2]);
+    float thickness = linearTerrain - linearWater;
+    float depthFactor = clamp(thickness * 0.3, 0.0, 1.0);
     waterColor = mix(waterColor, vec3(0.02, 0.05, 0.1), depthFactor);
 
     // Fake reflection using screen-space

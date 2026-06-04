@@ -1,7 +1,6 @@
 #version 150
 
 uniform sampler2D colortex0;       // scene color
-uniform sampler2D depthtex0;
 uniform vec2 screenSize;
 
 in vec2 texCoord;

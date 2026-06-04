@@ -5,7 +5,6 @@ uniform sampler2D gtexture;
 
 // Input from vertex shader
 in vec2 texCoord;
-in vec3 worldPos;
 
 // Output
 out vec4 fragColor;
@@ -20,6 +19,5 @@ void main() {
     }
 
     // Shadow depth is automatically written by OpenGL
-    // We just need to output something (the depth buffer handles the rest)
     fragColor = vec4(vec3(gl_FragCoord.z), 1.0);
 }

@@ -38,5 +38,5 @@ void main() {
     lightMapCoord = vaUV2 * (1.0 / 256.0) + (1.0 / 32.0);
     vertexColor = vaColor;
     viewPos = (modelViewMatrix * vec4(pos, 1.0)).xyz;
-    normal = vaNormal;
+    normal = mat3(modelViewMatrix) * vaNormal;
 }
