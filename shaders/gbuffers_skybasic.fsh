@@ -6,6 +6,7 @@ uniform vec3 sunPosition;
 uniform vec3 moonPosition;
 uniform vec3 fogColor;
 uniform vec3 skyColor;
+uniform vec2 screenSize;
 
 // Input from vertex shader
 in vec4 starData;
@@ -56,7 +57,7 @@ void main() {
     bottomColor = mix(bottomColor, sunsetColor, sunsetFactor * 0.5);
 
     // Apply gradient (using screen-space Y position)
-    float gradientFactor = gl_FragCoord.y / 1080.0;  // assumes 1080p
+    float gradientFactor = gl_FragCoord.y / screenSize.y;
     vec3 finalSky = mix(bottomColor, topColor, gradientFactor);
 
     fragColor = vec4(finalSky, 1.0);

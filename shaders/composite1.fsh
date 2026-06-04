@@ -2,6 +2,7 @@
 
 uniform sampler2D colortex0;       // scene color
 uniform sampler2D depthtex0;
+uniform vec2 screenSize;
 
 in vec2 texCoord;
 out vec4 fragColor;
@@ -9,7 +10,7 @@ out vec4 fragColor;
 // Bloom parameters
 const float BLOOM_THRESHOLD = 0.8;
 const float BLOOM_STRENGTH = 0.04;
-const int BLUR_SIZE = 8;
+const int BLUR_SIZE = 4;
 
 // Extract bright pixels
 vec3 extractBright(vec3 color) {
@@ -24,7 +25,7 @@ vec3 blur(vec2 uv) {
 
     for (int x = -BLUR_SIZE; x <= BLUR_SIZE; x++) {
         for (int y = -BLUR_SIZE; y <= BLUR_SIZE; y++) {
-            vec2 offset = vec2(float(x), float(y)) / vec2(1920.0, 1080.0);
+            vec2 offset = vec2(float(x), float(y)) / screenSize;
             float weight = exp(-float(x*x + y*y) / (2.0 * float(BLUR_SIZE * BLUR_SIZE) / 4.0));
             sum += extractBright(texture(colortex0, uv + offset).rgb) * weight;
             totalWeight += weight;

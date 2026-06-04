@@ -10,6 +10,7 @@ in vec3 vaNormal;
 // Iris/Minecraft uniforms
 uniform mat4 modelViewMatrix;
 uniform mat4 projectionMatrix;
+uniform mat4 gbufferModelViewInverse;
 uniform vec3 cameraPosition;
 uniform float frameTimeCounter;
 
@@ -37,8 +38,9 @@ vec3 applyWind(vec3 worldPos, vec3 position, float strength) {
 }
 
 void main() {
-    // Calculate world position
-    vec3 worldPos = vaPosition + cameraPosition;
+    // Correct world position calculation
+    vec3 viewPosRaw = (modelViewMatrix * vec4(vaPosition, 1.0)).xyz;
+    vec3 worldPos = (gbufferModelViewInverse * vec4(viewPosRaw, 1.0)).xyz + cameraPosition;
 
     // Apply wind to plant blocks
     vec3 displacedPosition = vaPosition;

@@ -10,6 +10,7 @@ in vec3 vaNormal;
 // Uniforms
 uniform mat4 modelViewMatrix;
 uniform mat4 projectionMatrix;
+uniform mat4 gbufferModelViewInverse;
 uniform vec3 cameraPosition;
 uniform float frameTimeCounter;
 
@@ -22,7 +23,9 @@ out vec3 worldPos;
 out vec3 normal;
 
 void main() {
-    worldPos = vaPosition + cameraPosition;
+    // Correct world position: transform from model space through inverse model-view to get world offset
+    vec3 viewPosRaw = (modelViewMatrix * vec4(vaPosition, 1.0)).xyz;
+    worldPos = (gbufferModelViewInverse * vec4(viewPosRaw, 1.0)).xyz + cameraPosition;
 
     // Animate water surface with sine waves
     vec3 pos = vaPosition;

@@ -11,6 +11,7 @@ uniform mat4 gbufferModelViewInverse;
 uniform vec3 cameraPosition;
 uniform vec3 sunPosition;
 uniform float frameTimeCounter;
+uniform vec2 screenSize;
 
 // Input
 in vec2 texCoord;
@@ -33,15 +34,15 @@ void main() {
     vec3 waterColor = vec3(0.1, 0.3, 0.5);
 
     // Depth-based color (deeper water is darker)
-    float depth = texture(depthtex0, gl_FragCoord.xy / vec2(1920.0, 1080.0)).r;
-    float viewDepth = 1.0 / (gbufferProjection[2][2] * (2.0 * depth - 1.0) + gbufferProjection[3][2]);
+    float depth = texture(depthtex0, gl_FragCoord.xy / screenSize).r;
+    float viewDepth = -1.0 / (gbufferProjection[3][2] * (2.0 * depth - 1.0) + gbufferProjection[2][2]);
 
     // Darken based on depth
     float depthFactor = clamp(viewDepth * 0.1, 0.0, 1.0);
     waterColor = mix(waterColor, vec3(0.02, 0.05, 0.1), depthFactor);
 
     // Fake reflection using screen-space
-    vec2 screenUV = gl_FragCoord.xy / vec2(1920.0, 1080.0);
+    vec2 screenUV = gl_FragCoord.xy / screenSize;
 
     // Distort UV for wave effect
     float wave = sin(frameTimeCounter * 2.0 + worldPos.x * 3.0 + worldPos.z * 2.0) * 0.003;
