@@ -1,0 +1,8 @@
+# Horizon Shader Settings
+screen.shaders.category.horizon=Horizon Shader
+option.water.wave=Water Waves
+option.volumetric.light=Volumetric Light
+option.bloom=Bloom
+option.fog=Fog
+option.ssao=SSAO
+option.wind=Plant Wind
